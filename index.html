@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>¿Qué huevo eres del cartón? 🥚</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥚</text></svg>" />
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito:ital,wght@0,400;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet" />
+<style>
+/* ================= PALETA GALLINERO ================= */
+:root{
+  --yema:#F5A623; --yema-osc:#D98A0B; --cascara:#FFF6E3; --blanco:#FFFDF8;
+  --cafe:#5C4028; --cafe-claro:#8A6B4D; --cresta:#E4572E; --pasto:#5FA052;
+  --sombra:rgba(92,64,40,.14);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent; margin:0; padding:0;}
+html,body{height:100%;}
+body{background:var(--cascara); color:var(--cafe); font-family:'Nunito',system-ui,sans-serif;
+  display:flex; flex-direction:column; align-items:center; overflow-x:hidden;}
+.display{font-family:'Alfa Slab One',Georgia,serif; font-weight:400; letter-spacing:.5px;}
+.marco{width:100%; max-width:520px; padding:0 18px 46px; flex:1; display:flex; flex-direction:column;}
+p{line-height:1.55; margin:10px 0;}
+h1.display{font-size:29px; line-height:1.15; color:var(--cafe); margin:10px 0 4px;}
+h2.display{font-size:21px; line-height:1.2; color:var(--cafe); margin:8px 0;}
+.eyebrow{font-size:12px; font-weight:900; letter-spacing:2.5px; text-transform:uppercase; color:var(--cresta);}
+.nota{font-size:13.5px; color:var(--cafe-claro); line-height:1.5;}
+
+/* banderines */
+.banderin{width:100%; height:34px; display:flex; overflow:hidden;}
+.banderin span{flex:1; min-width:26px; clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%);}
+.banderin span:nth-child(4n+1){background:var(--yema);}
+.banderin span:nth-child(4n+2){background:var(--cresta);}
+.banderin span:nth-child(4n+3){background:var(--pasto);}
+.banderin span:nth-child(4n+4){background:#F6C445;}
+
+.tarjeta{background:var(--blanco); border-radius:22px; padding:26px 22px;
+  box-shadow:0 4px 0 var(--sombra), 0 14px 30px rgba(92,64,40,.10);}
+.btn{display:block; width:100%; border:none; border-radius:16px; padding:16px;
+  font-family:'Nunito',sans-serif; font-size:17px; font-weight:900; cursor:pointer;
+  background:var(--yema); color:#fff; box-shadow:0 5px 0 var(--yema-osc); transition:transform .08s;}
+.btn:active{transform:translateY(4px); box-shadow:0 1px 0 var(--yema-osc);}
+.btn.sec{background:#fff; color:var(--cafe); box-shadow:0 4px 0 var(--sombra); border:2px solid #EFE2CC;}
+.campo{width:100%; border:2px solid #EFE2CC; border-radius:14px; padding:14px;
+  font-family:'Nunito',sans-serif; font-size:16px; background:#FFFDF6; color:var(--cafe); margin-top:6px;}
+.campo:focus{outline:3px solid var(--yema); border-color:var(--yema);}
+label{font-size:14px; font-weight:900; color:var(--cafe); display:block; margin-top:16px;}
+textarea.campo{resize:vertical; min-height:88px;}
+.error{background:#FDEAE3; border:2px solid var(--cresta); border-radius:12px; padding:12px;
+  font-weight:800; font-size:14px; margin-top:12px; color:#9C3A1B;}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--cresta); outline-offset:2px;}
+
+/* ---------- HUD de juego ---------- */
+.hud{display:flex; justify-content:space-between; align-items:center; margin:16px 0 8px; font-weight:900;}
+.hud .huevos{background:#fff; border:2px solid #EFE2CC; border-radius:99px; padding:6px 14px; font-size:15px; box-shadow:0 3px 0 var(--sombra);}
+.hud .nivel{color:var(--cresta); font-size:13px; letter-spacing:1.5px; text-transform:uppercase;}
+.pistaWrap{position:relative; margin:6px 0 16px;}
+.pista{height:16px; background:#F3E6CE; border-radius:99px; overflow:hidden;}
+.lleno{height:100%; border-radius:99px; background:linear-gradient(90deg,var(--yema),var(--cresta)); transition:width .35s ease;}
+.gallina{position:absolute; top:-20px; font-size:26px; transition:left .35s ease; transform:translateX(-50%);}
+.metaTxt{display:flex; justify-content:space-between; font-size:12.5px; font-weight:800; color:var(--cafe-claro); margin-top:5px;}
+
+/* ---------- pregunta ---------- */
+.qCard{overflow:hidden;}
+.qSlide{animation:slideIn .28s ease;}
+@keyframes slideIn{from{opacity:0; transform:translateX(34px);} to{opacity:1; transform:none;}}
+.pregunta{font-size:20px; font-weight:900; line-height:1.4; min-height:104px; display:flex; align-items:center;}
+.escala{display:flex; flex-direction:column; gap:10px; margin-top:14px;}
+.opcion{display:flex; align-items:center; gap:12px; width:100%; border:2px solid #EFE2CC;
+  background:#FFFDF6; border-radius:16px; padding:14px; cursor:pointer;
+  font-family:'Nunito',sans-serif; font-size:16px; font-weight:800; color:var(--cafe); text-align:left; transition:transform .06s;}
+.opcion:active{transform:scale(.97);}
+.opcion .punto{width:24px; height:24px; border-radius:50%; flex:none; border:4px solid; background:#fff;}
+.o1 .punto{border-color:var(--cresta);} .o2 .punto{border-color:#EE8A4F;}
+.o3 .punto{border-color:#C9B590;} .o4 .punto{border-color:#8FBB57;} .o5 .punto{border-color:var(--pasto);}
+.opcion.activa{border-color:var(--yema); background:#FFF3D9;}
+
+/* +1 huevo flotante */
+.masHuevo{position:fixed; font-size:26px; font-weight:900; pointer-events:none; z-index:50;
+  animation:sube .8s ease forwards;}
+@keyframes sube{from{opacity:1; transform:translateY(0) scale(1);} to{opacity:0; transform:translateY(-70px) scale(1.4);}}
+
+/* ---------- nivel superado ---------- */
+.nivelHero{text-align:center; padding:8px 0;}
+.nivelHero .big{font-size:64px; animation:pop .5s ease;}
+@keyframes pop{0%{transform:scale(.3);} 70%{transform:scale(1.15);} 100%{transform:scale(1);}}
+.racha{display:flex; justify-content:center; gap:4px; font-size:22px; margin:10px 0; flex-wrap:wrap;}
+
+/* ---------- huevo eclosión ---------- */
+.nido{text-align:center; padding:16px 0 4px;}
+.huevote{font-size:110px; display:inline-block; cursor:pointer; user-select:none; position:relative;
+  filter:drop-shadow(0 8px 10px rgba(92,64,40,.25));}
+.huevote.temblor{animation:temblor .35s ease;}
+@keyframes temblor{0%,100%{transform:rotate(0);} 25%{transform:rotate(-9deg);} 50%{transform:rotate(7deg);} 75%{transform:rotate(-5deg);}}
+.grieta{position:absolute; left:50%; top:34%; width:56%; height:4px; transform:translateX(-50%);
+  background:repeating-linear-gradient(105deg, var(--cafe) 0 7px, transparent 7px 13px);
+  border-radius:4px; opacity:0;}
+.grieta.g2{top:50%; transform:translateX(-50%) rotate(-7deg); width:64%;}
+.grieta.g3{top:64%; transform:translateX(-50%) rotate(5deg); width:50%;}
+.grieta.ver{opacity:.85;}
+.confeti{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:60;}
+.confeti span{position:absolute; top:38%; left:50%; font-size:22px; animation:vuela 1s ease-out forwards;}
+@keyframes vuela{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)); opacity:0;}}
+
+/* ---------- resultado ---------- */
+.tipoHero{text-align:center; padding:8px 0 4px;}
+.tipoHero .emoji{font-size:66px; line-height:1; animation:pop .5s ease;}
+.chip{display:inline-block; background:var(--cresta); color:#fff; font-weight:900;
+  font-size:13px; padding:5px 14px; border-radius:99px; letter-spacing:1.5px; margin-top:8px;}
+.fortaleza{display:flex; gap:10px; align-items:flex-start; background:#F3F8EC;
+  border-radius:12px; padding:12px 14px; margin-top:10px; font-weight:800;}
+.dimBar{margin-top:14px;}
+.dimBar .lados{display:flex; justify-content:space-between; font-size:13px; font-weight:900; color:var(--cafe-claro);}
+.dimBar .pista{height:12px; margin-top:5px;}
+.dimBar .lleno{background:var(--yema);}
+.dimBar .pct{font-size:12.5px; font-weight:900; color:var(--cafe); margin-top:4px;}
+
+.oculto{display:none !important;}
+@media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+</style>
+</head>
+<body>
+<div class="banderin" aria-hidden="true">
+<span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+</div>
+<div class="marco">
+
+  <!-- ============ INICIO ============ -->
+  <section id="inicio">
+    <div style="text-align:center; margin:26px 0 18px;">
+      <div style="font-size:54px;">🐔🥚🐣</div>
+      <div class="eyebrow" style="margin-top:10px;">Bodega de Huevo · Central de Abasto CDMX</div>
+      <h1 class="display">¿Qué huevo eres del cartón?</h1>
+      <p style="font-weight:800; color:var(--cafe-claro);">Un mini juego de personalidad para conocernos mejor como equipo. 4 niveles · 7 minutos.</p>
+    </div>
+    <div class="tarjeta">
+      <h2 class="display">Un mensaje para ti 💌</h2>
+      <p>Primero que nada: <b>gracias</b>. Cada cartón que sale de esta bodega sale gracias a ti, y queremos que lo sepas.</p>
+      <p>Esta dinámica es para <b>conocernos mejor entre todos</b>: entender cómo piensa y siente cada quien, llevarnos mejor y hacer más ligero el día a día. No hay respuestas buenas ni malas, y <b>nada de esto se usa para evaluar tu trabajo</b>.</p>
+      <p>Funciona como juego: son <b>4 niveles de 10 preguntas</b>. Con cada respuesta juntas un huevo 🥚, y al final tu resultado <b>eclosiona</b> 🐣 con tus fortalezas.</p>
+      <p class="nota">Transparencia total: tus respuestas y tu resultado (incluido un resumen generado con inteligencia artificial) los verá el equipo coordinador, solo para esta dinámica de convivencia. Participar es voluntario.</p>
+      <button class="btn" style="margin-top:14px;" onclick="ir('datos')">¡Va, a jugar! 🎮</button>
+    </div>
+  </section>
+
+  <!-- ============ DATOS ============ -->
+  <section id="datos" class="oculto">
+    <div class="tarjeta" style="margin-top:26px;">
+      <div class="eyebrow">Antes de empezar</div>
+      <h2 class="display">Cuéntanos quién eres</h2>
+      <label for="inNombre">Tu nombre</label>
+      <input id="inNombre" class="campo" maxlength="60" placeholder="Ej. María López" />
+      <label for="inCorreo">Correo donde quieres recibir tus resultados</label>
+      <input id="inCorreo" class="campo" type="email" maxlength="80" placeholder="Ej. maria@correo.com" />
+      <p class="nota" style="margin-top:14px;">Tu resultado también aparecerá aquí en pantalla al terminar, por si quieres tomarle captura. 📸</p>
+      <div id="errDatos" class="error oculto"></div>
+      <button class="btn" style="margin-top:16px;" onclick="empezarJuego()">Nivel 1: El Gallinero 🐔</button>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="quiz" class="oculto">
+    <div class="hud">
+      <span class="nivel" id="hudNivel">Nivel 1 · El Gallinero</span>
+      <span class="huevos">🥚 × <span id="hudHuevos">0</span></span>
+    </div>
+    <div class="pistaWrap">
+      <div class="pista"><div class="lleno" id="barra" style="width:0%"></div></div>
+      <div class="gallina" id="gallina" style="left:0%">🐔</div>
+      <div class="metaTxt"><span id="txtPregunta">Pregunta 1 de 40</span><span id="txtPct">0%</span></div>
+    </div>
+    <div class="tarjeta qCard">
+      <div id="slide" class="qSlide">
+        <div class="pregunta" id="txtQ"></div>
+        <div class="escala" id="escala"></div>
+      </div>
+    </div>
+    <button class="btn sec oculto" id="btnAtras" style="margin-top:14px;" onclick="atras()">← Regresar a la anterior</button>
+  </section>
+
+  <!-- ============ NIVEL SUPERADO ============ -->
+  <section id="nivelUp" class="oculto">
+    <div class="tarjeta" style="margin-top:40px;">
+      <div class="nivelHero">
+        <div class="big" id="nivelEmoji">🎉</div>
+        <h1 class="display" id="nivelTitulo">¡Nivel superado!</h1>
+        <p style="font-weight:800;" id="nivelSub"></p>
+        <div class="racha" id="nivelHuevos"></div>
+        <button class="btn" style="margin-top:10px;" id="btnSigNivel" onclick="siguienteNivel()">Siguiente nivel →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MENSAJES ============ -->
+  <section id="mensajes" class="oculto">
+    <div class="tarjeta" style="margin-top:26px;">
+      <div class="eyebrow">Bonus final</div>
+      <h2 class="display">¡Juntaste los 40 huevos! 🧺</h2>
+      <p>Antes de que tu resultado eclosione, un favorcito: deja un mensaje, consejo o agradecimiento. Cortito y de corazón.</p>
+      <label for="txtChepo">Mensaje para Don Chepo</label>
+      <textarea id="txtChepo" class="campo" maxlength="400" placeholder="Escríbele algo a Don Chepo…"></textarea>
+      <label for="txtJM">Mensaje para José Manuel</label>
+      <textarea id="txtJM" class="campo" maxlength="400" placeholder="Escríbele algo a José Manuel…"></textarea>
+      <button class="btn" style="margin-top:16px;" onclick="irNido()">Empollar mi resultado 🥚</button>
+    </div>
+  </section>
+
+  <!-- ============ NIDO / ECLOSIÓN ============ -->
+  <section id="nido" class="oculto">
+    <div class="tarjeta" style="margin-top:40px;">
+      <div class="nido">
+        <div class="eyebrow">Tu resultado está adentro</div>
+        <h1 class="display">¡Pícale al huevo para romperlo!</h1>
+        <div class="huevote" id="huevote" role="button" aria-label="Toca el huevo para revelar tu resultado">🥚
+          <div class="grieta g1"></div><div class="grieta g2"></div><div class="grieta g3"></div>
+        </div>
+        <p style="font-weight:900;" id="nidoHint">Tócalo 3 veces 👆</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTADO ============ -->
+  <section id="resultado" class="oculto">
+    <div class="tarjeta" style="margin-top:26px;">
+      <div class="tipoHero">
+        <div class="emoji" id="resEmoji">🐣</div>
+        <div class="eyebrow" style="margin-top:8px;" id="resIntro">Tú eres…</div>
+        <h1 class="display" id="resNombre" style="margin-top:4px;"></h1>
+        <span class="chip" id="resChip"></span>
+      </div>
+      <p style="margin-top:16px;" id="resDesc"></p>
+      <h2 class="display" style="font-size:18px; margin-top:18px;">Tus fortalezas 💪</h2>
+      <div id="resFortalezas"></div>
+      <p style="margin-top:14px; font-weight:800;" id="resBrilla"></p>
+      <h2 class="display" style="font-size:18px; margin-top:18px;">Cómo brillar en el equipo 🤝</h2>
+      <div id="resTips"></div>
+      <h2 class="display" style="font-size:18px; margin-top:18px;">Para brillar en equipo 🤜🤛</h2>
+      <div id="resTips2"></div>
+    </div>
+    <div class="tarjeta" style="margin-top:16px;">
+      <h2 class="display" style="font-size:18px;">Tu mezcla, dimensión por dimensión</h2>
+      <div id="resDims"></div>
+      <p class="nota" style="margin-top:16px;" id="resPie"></p>
+    </div>
+  </section>
+</div>
+
+<div class="confeti" id="confeti"></div>
+
+<script>
+/* ============================================================
+   CONFIGURACIÓN
+   Pega aquí la URL de tu Apps Script (termina en /exec).
+   Mientras esté vacía, el juego funciona igual, pero no guarda
+   ni envía correos.
+============================================================ */
+const URL_BACKEND = "https://script.google.com/macros/s/AKfycbxmum1GgHaEUYZR1GMgZcHcVR5NfcExfrTH_iWut1XE3vLjJld35sNSWlgbu58ZCb_A/exec";
+
+/* ---------- 40 preguntas originales ---------- */
+/* dim: EI, NS, TF, JP, AX · pole: polo al que suma estar DE ACUERDO */
+const PREGUNTAS = [
+ {t:"Platicar con gente nueva me resulta fácil y hasta divertido.",dim:"EI",pole:"E"},
+ {t:"Me encanta imaginar cómo podrían mejorar las cosas, aunque todavía nadie sepa el cómo.",dim:"NS",pole:"N"},
+ {t:"Cuando hay que decidir algo, me fijo primero en los hechos, aunque duelan.",dim:"TF",pole:"T"},
+ {t:"Me gusta tener mi lista de pendientes e irla tachando poquito a poquito.",dim:"JP",pole:"J"},
+ {t:"Aunque haya presión, normalmente mantengo la calma.",dim:"AX",pole:"A"},
+ {t:"Después de un día con mucha gente, necesito un buen rato a solas para recargar pilas.",dim:"EI",pole:"I"},
+ {t:"Prefiero instrucciones claras y concretas que ideas muy abstractas.",dim:"NS",pole:"S"},
+ {t:"Me pesa más cómo se va a sentir la gente que si la decisión es la más eficiente.",dim:"TF",pole:"F"},
+ {t:"Muchas veces termino las cosas al cuarto para las doce.",dim:"JP",pole:"P"},
+ {t:"Un error, aunque sea chiquito, me puede hacer dudar de mí.",dim:"AX",pole:"X"},
+ {t:"En las reuniones, normalmente soy de los que rompen el hielo.",dim:"EI",pole:"E"},
+ {t:"Disfruto platicar de temas profundos: el futuro, la vida, el porqué de las cosas.",dim:"NS",pole:"N"},
+ {t:"En una discusión, me importa más llegar a la verdad que quedar bien con todos.",dim:"TF",pole:"T"},
+ {t:"Primero el deber y luego el placer: no descanso a gusto si tengo pendientes.",dim:"JP",pole:"J"},
+ {t:"Confío en que las cosas me van a salir bien.",dim:"AX",pole:"A"},
+ {t:"Prefiero trabajar tranquilo por mi cuenta que en medio del bullicio.",dim:"EI",pole:"I"},
+ {t:"Confío más en lo que ya está probado que en experimentar con métodos nuevos.",dim:"NS",pole:"S"},
+ {t:"Las historias de las personas me mueven más que los números.",dim:"TF",pole:"F"},
+ {t:"Prefiero dejar que el día fluya, sin tanto horario.",dim:"JP",pole:"P"},
+ {t:"Me preocupo seguido pensando en que algo puede salir mal.",dim:"AX",pole:"X"},
+ {t:"Me gusta más un ambiente con movimiento y gente que un lugar callado.",dim:"EI",pole:"E"},
+ {t:"Cuando escucho una idea nueva, luego luego le veo posibilidades.",dim:"NS",pole:"N"},
+ {t:"Prefiero ser directo y honesto, aunque a veces suene un poco duro.",dim:"TF",pole:"T"},
+ {t:"Mi espacio de trabajo suele estar ordenado y con cada cosa en su lugar.",dim:"JP",pole:"J"},
+ {t:"Rara vez me quedo dándole vueltas a errores del pasado.",dim:"AX",pole:"A"},
+ {t:"Antes de hablar en un grupo, prefiero escuchar un buen rato.",dim:"EI",pole:"I"},
+ {t:"Me aburren las pláticas muy teóricas que no aterrizan en nada práctico.",dim:"NS",pole:"S"},
+ {t:"Cuando alguien está triste, lo primero que me sale es acompañarlo, no darle soluciones.",dim:"TF",pole:"F"},
+ {t:"Trabajo mejor en arranques de energía que con un ritmo parejito todos los días.",dim:"JP",pole:"P"},
+ {t:"Mi humor puede cambiar de un momento a otro.",dim:"AX",pole:"X"},
+ {t:"Hago amistades nuevas con facilidad.",dim:"EI",pole:"E"},
+ {t:"Me llaman la atención el arte, las historias y las formas creativas de expresarse.",dim:"NS",pole:"N"},
+ {t:"No me convencen fácil con puros sentimientos: necesito argumentos.",dim:"TF",pole:"T"},
+ {t:"Si algo interrumpe mis planes, me urge retomarlos cuanto antes.",dim:"JP",pole:"J"},
+ {t:"Cuando tomo una decisión, pocas veces me arrepiento o la reconsidero.",dim:"AX",pole:"A"},
+ {t:"Si puedo resolver algo con un mensaje en vez de una llamada, mando el mensaje.",dim:"EI",pole:"I"},
+ {t:"Para mí lo importante es lo de hoy: lo del futuro se verá cuando llegue.",dim:"NS",pole:"S"},
+ {t:"Si mi corazón dice una cosa y los datos otra, suelo hacerle caso al corazón.",dim:"TF",pole:"F"},
+ {t:"Los cambios de última hora no me estresan: me acomodo rápido.",dim:"JP",pole:"P"},
+ {t:"Cuando alguien me tiene en buen concepto, me da miedo decepcionarlo.",dim:"AX",pole:"X"},
+];
+
+const OPCIONES = [
+ {v:1, txt:"Para nada", c:"o1"},
+ {v:2, txt:"No mucho", c:"o2"},
+ {v:3, txt:"Más o menos", c:"o3"},
+ {v:4, txt:"Sí, algo", c:"o4"},
+ {v:5, txt:"¡Totalmente!", c:"o5"},
+];
+
+const NIVELES = [
+ {nombre:"Nivel 1 · El Gallinero", emoji:"🐔", frase:"¡Las gallinas ya te conocen!"},
+ {nombre:"Nivel 2 · El Cartón", emoji:"🥚", frase:"¡Vas llenando el cartón con estilo!"},
+ {nombre:"Nivel 3 · La Bodega", emoji:"📦", frase:"¡Puro huevo de primera!"},
+ {nombre:"Nivel 4 · La Entrega", emoji:"🚚", frase:"¡Última vuelta, campeón!"},
+];
+
+const ARQUETIPOS = {
+ INTJ:{n:"El Estratega",e:"🦉",d:"Mente ordenada y visión de largo plazo. Ve el tablero completo cuando otros solo ven la jugada de hoy, y convierte ideas grandes en planes que sí se cumplen.",f:["Visión a futuro","Planeación impecable","Independencia y enfoque"],b:"Brilla cuando le dan un reto complejo y la libertad para resolverlo a su manera."},
+ INTP:{n:"El Inventor",e:"🔍",d:"Curiosidad sin fondo y lógica afilada. Le encanta entender cómo funcionan las cosas por dentro y encontrar la falla que nadie más vio.",f:["Análisis profundo","Ideas originales","Honestidad intelectual"],b:"Brilla cuando puede investigar, cuestionar y proponer mejoras sin prisas."},
+ ENTJ:{n:"El Capitán",e:"🧭",d:"Liderazgo natural y decisión. Donde hay desorden pone rumbo, y contagia a los demás la seguridad de que la meta sí se puede alcanzar.",f:["Liderazgo firme","Decisión bajo presión","Orientación a resultados"],b:"Brilla cuando hay una meta ambiciosa y un equipo que coordinar."},
+ ENTP:{n:"El Chispa",e:"⚡",d:"Ingenio rápido y energía para debatir y crear. Siempre trae una idea nueva bajo el brazo y le pone sabor a cualquier lluvia de ideas.",f:["Creatividad ágil","Adaptabilidad","Comunicación persuasiva"],b:"Brilla cuando hay problemas nuevos que nadie sabe cómo atacar."},
+ INFJ:{n:"El Consejero",e:"🌙",d:"Intuición fina para leer a las personas y un compromiso silencioso pero firme con hacer el bien. La gente confía en él sin saber bien por qué.",f:["Empatía profunda","Visión con propósito","Discreción y lealtad"],b:"Brilla cuando puede ayudar a otros a crecer y resolver conflictos con tacto."},
+ INFP:{n:"El Soñador",e:"🌱",d:"Corazón idealista y creatividad tranquila. Defiende con suavidad lo que cree justo y encuentra belleza y sentido donde otros ven rutina.",f:["Autenticidad","Imaginación","Sensibilidad con los demás"],b:"Brilla cuando su trabajo conecta con algo en lo que cree de verdad."},
+ ENFJ:{n:"El Motivador",e:"🌟",d:"Carisma cálido y talento para sacar lo mejor de cada quien. Cuando habla, el equipo se anima; cuando escucha, la gente se siente vista.",f:["Inspirar a otros","Comunicación cálida","Trabajo en equipo"],b:"Brilla cuando el objetivo es unir al grupo y empujar juntos."},
+ ENFP:{n:"El Entusiasta",e:"🎈",d:"Energía contagiosa y curiosidad por las personas. Convierte lo ordinario en aventura y siempre encuentra el lado humano de cualquier situación.",f:["Entusiasmo contagioso","Creatividad social","Optimismo genuino"],b:"Brilla cuando hay libertad, gente y algo nuevo que explorar."},
+ ISTJ:{n:"El Cumplidor",e:"🧱",d:"Palabra de acero y trabajo constante. Lo que promete, lo entrega; lo que empieza, lo termina. Es el cimiento silencioso de cualquier equipo.",f:["Responsabilidad total","Constancia","Atención al detalle"],b:"Brilla cuando hay procesos claros y resultados que dependen de su seriedad."},
+ ISFJ:{n:"El Guardián",e:"🛡️",d:"Cuida a los suyos sin hacer ruido. Se fija en lo que los demás necesitan antes de que lo pidan, y su constancia sostiene al equipo día tras día.",f:["Cuidado por los demás","Confiabilidad","Memoria para los detalles"],b:"Brilla cuando su esfuerzo se traduce en el bienestar de la gente cercana."},
+ ESTJ:{n:"El Organizador",e:"📋",d:"Orden, claridad y manos a la obra. Sabe repartir el trabajo, poner reglas justas y asegurarse de que todo salga a tiempo y bien hecho.",f:["Organización práctica","Liderazgo directo","Eficiencia"],b:"Brilla cuando hay que poner orden y sacar el trabajo adelante hoy."},
+ ESFJ:{n:"El Anfitrión",e:"🤝",d:"Hace que todos se sientan en casa. Está pendiente de cada quien, celebra los logros ajenos y mantiene la armonía del grupo con detalles cotidianos.",f:["Calidez con la gente","Cooperación","Sentido de comunidad"],b:"Brilla cuando puede cuidar el ambiente del equipo y atender a las personas."},
+ ISTP:{n:"El Práctico",e:"🔧",d:"Manos hábiles y cabeza fría. Cuando algo se descompone —una máquina, un plan, un día— él lo arregla sin drama y sin manual.",f:["Solución inmediata de problemas","Serenidad","Habilidad técnica"],b:"Brilla cuando hay un problema concreto que resolver con las manos y el ingenio."},
+ ISFP:{n:"El Artesano",e:"🎨",d:"Sensibilidad discreta y buen gusto natural. Hace las cosas con cariño y detalle, y su presencia tranquila suaviza cualquier ambiente.",f:["Sentido estético","Amabilidad genuina","Flexibilidad"],b:"Brilla cuando puede imprimirle su toque personal al trabajo, a su ritmo."},
+ ESTP:{n:"El Dinámico",e:"🚀",d:"Acción pura y reflejos rápidos. Mientras otros lo piensan, él ya lo está haciendo. Le encanta el movimiento y resuelve sobre la marcha.",f:["Rapidez de reacción","Valentía práctica","Energía inagotable"],b:"Brilla cuando el día trae ritmo, trato con gente y decisiones al momento."},
+ ESFP:{n:"La Estrella",e:"🎉",d:"Alegría que se contagia. Convierte la jornada más pesada en algo llevadero, conecta con todos y le recuerda al equipo que trabajar también puede disfrutarse.",f:["Alegría contagiosa","Conexión inmediata con la gente","Espontaneidad"],b:"Brilla cuando hay gente alrededor y espacio para ser ella misma."},
+};
+
+/* Tips para explotar cada personalidad en el trabajo en equipo */
+const TIPS_EQUIPO = {
+ INTJ:["Comparte tu plan en voz alta: al equipo le sirve ver el mapa que ya traes en la cabeza.","Pregunta el porqué antes de optimizar: entender el contexto evita retrabajos.","Dedica 5 minutos a explicar tus decisiones; tu impacto se multiplica cuando otros entienden tu lógica."],
+ INTP:["Convierte tus preguntas en propuestas: un '¿qué tal si…?' abre más puertas que solo señalar la falla.","Comparte tus hallazgos aunque no estén perfectos; al equipo le sirven también a medias.","Haz mancuerna con alguien organizado para aterrizar tus ideas en pasos concretos."],
+ ENTJ:["Delega con confianza y deja espacio para que otros propongan el cómo.","Celebra los avances chicos: el equipo rinde más con gasolina que con presión.","Escucha primero y decide después: tu decisión mejora con las voces del equipo."],
+ ENTP:["Elige una idea y acompáñala hasta el final: tu creatividad brilla más cuando aterriza.","Usa tu labia para sumar aliados, no para ganar debates.","Anota tus ideas y preséntalas en el momento oportuno: valen oro bien colocadas."],
+ INFJ:["Comparte lo que percibes del ambiente: tu lectura del equipo previene conflictos.","Pon límites con cariño: cuidarte a ti también cuida al equipo.","Ofrécete para las conversaciones difíciles; tienes un tacto natural que pocos tienen."],
+ INFP:["Di tu opinión aunque haya voces más fuertes: tu perspectiva humaniza las decisiones.","Conecta las tareas con su propósito y contágialo al equipo.","Pide retroalimentación temprana; te dará seguridad para avanzar más rápido."],
+ ENFJ:["Usa tu voz para dar crédito en público a los logros de los demás.","Detecta a quien anda callado y ábrele espacio en la conversación.","No cargues con los problemas de todos: tú también puedes pedir apoyo."],
+ ENFP:["Arranca la semana con tu energía: contagias el buen ánimo al equipo.","Apóyate en listas cortas para que tu chispa sí llegue a la meta.","Usa tu don de gente para integrar a los nuevos y hacerlos sentir en casa."],
+ ISTJ:["Comparte tus métodos: lo que para ti es rutina, para otros es maestría.","Avisa a tiempo si algo no va a salir: tu palabra tiene mucho peso.","Dale chance a las ideas nuevas; tu rigor es justo lo que las hace funcionar."],
+ ISFJ:["Pide ayuda antes de saturarte: el equipo también quiere cuidarte a ti.","Comparte los detalles que observas; evitan errores que nadie más ve.","Acepta el reconocimiento sin pena: no es presunción, es justicia."],
+ ESTJ:["Explica el porqué de las reglas: la gente sigue mejor lo que entiende.","Pregunta '¿tú cómo lo ves?' antes de cerrar un plan.","Reconoce en público y corrige en privado: así tu liderazgo suma el doble."],
+ ESFJ:["Tu radar social es clave: avisa cuando sientas tensión en el equipo.","Organiza los festejos y tradiciones del equipo: eso también es productividad.","Practica decir 'no' sin culpa cuando ya no te alcanza el tiempo."],
+ ISTP:["Narra lo que haces cuando arreglas algo: enseñas sin darte cuenta.","Avisa en qué andas: tu silencio a veces se lee como distancia y no lo es.","Ofrece tu calma en los momentos de crisis; tú estabilizas al grupo."],
+ ISFP:["Muestra tu trabajo antes de que esté 'perfecto': ya está mejor de lo que crees.","Tu trato suave desarma conflictos: úsalo como puente entre compañeros.","Pide el espacio y el ritmo que necesitas; así rindes al máximo."],
+ ESTP:["Frena dos minutos a revisar instrucciones: tu velocidad más precisión es imparable.","Comparte el micrófono: pregunta y deja que otros también brillen.","Usa tu arrojo para destrabar lo que lleva semanas atorado."],
+ ESFP:["Tu alegría es infraestructura del equipo: cuídala y cuídate.","Convierte lo aburrido en juego para todos, como solo tú sabes.","Apóyate en recordatorios para los pendientes de detalle."],
+};
+
+/* Consejos para brillar en equipo (originales, 3 por arquetipo) */
+const TIPS = {
+ INTJ:["Comparte tu visión en voz alta: lo que para ti es obvio, al equipo le da rumbo.","Ofrécete para planear lo complicado (rutas, inventarios, cierres): ahí es donde más aportas.","Dale chance a las ideas a medio cocinar de otros; tu análisis las convierte en oro."],
+ INTP:["Cuando detectes una falla, acompáñala con una propuesta: así tu análisis vale doble.","Explica tus razonamientos en sencillo; el equipo aprende contigo.","Ponte fechas límite para cerrar temas y soltar la perfección."],
+ ENTJ:["Usa tu empuje para fijar la meta del día y celebrarla cuando se logre.","Pregunta antes de ordenar: te ganas al equipo el doble de rápido.","Delega lo operativo y quédate con el rumbo del barco."],
+ ENTP:["Suelta tus ideas en las juntas, pero elige UNA y aterrízala hasta el final.","Usa tu labia para destrabar conflictos con humor.","Haz mancuerna con alguien organizado para ejecutar."],
+ INFJ:["Di lo que percibes del ambiente: sueles ver las tensiones antes que nadie.","Ofrécete de puente cuando haya malentendidos.","Cuida tu energía: pon límites amables cuando te saturen."],
+ INFP:["Comparte tus ideas aunque no estén 'perfectas': suman más de lo que crees.","Tu trato suave calma a los clientes difíciles: úsalo.","Si algo te incomoda, dilo a tiempo en lugar de guardártelo."],
+ ENFJ:["Reconoce en público el buen trabajo de otros: nadie motiva como tú.","Coordina las dinámicas del equipo: roles, festejos y acuerdos.","También pide ayuda: dar todo el tiempo cansa."],
+ ENFP:["Tu buena vibra abre puertas: úsala en los momentos tensos del día.","Apunta tus pendientes en un solo lugar para que tu chispa rinda.","Propón mejoras al ambiente: a ti se te ocurren solas."],
+ ISTJ:["Documenta los procesos que dominas: eres el manual viviente del equipo.","Avisa a tiempo si algo no va a salir: tu palabra pesa.","Prueba los métodos nuevos una semana antes de descartarlos."],
+ ISFJ:["Enséñales a los nuevos: tu paciencia y tu memoria valen oro.","Aprende a decir 'estoy al tope'; cuidarte también es cuidar al equipo.","Comparte lo que observas: tus detalles evitan problemas."],
+ ESTJ:["Organiza la operación del día y reparte las cargas parejas.","Suaviza el 'cómo' de tus indicaciones: mismo mensaje, mejor recibido.","Reconoce el esfuerzo de la gente, no solo el resultado."],
+ ESFJ:["Toma el pulso del equipo: pregunta cómo están, no solo qué falta.","Organiza festejos y reconocimientos: la unión también se trabaja.","No cargues tú solo los problemas de todos."],
+ ISTP:["Sé el bombero oficial: cuando algo truene, ahí brillas tú.","Explica cómo lo arreglaste para que otros aprendan.","Avisa en qué andas: tu independencia rinde más con comunicación."],
+ ISFP:["Cuida la presentación del producto y del espacio: tu ojo se nota.","Tu calma baja la tensión en horas pico: acércate justo en esos momentos.","Expresa tus gustos y preferencias: el equipo quiere conocerte."],
+ ESTP:["Toma los picos de trabajo: tu velocidad es tu superpoder.","En temas delicados, consulta un minuto antes de actuar: evitas retrabajos.","Contagia tu energía en las horas más pesadas."],
+ ESFP:["Ponle sabor a la jornada: tu alegría es medicina para el equipo.","Usa tu conexión con la gente para los clientes y cobros difíciles.","Termina lo que empiezas antes de brincar a lo siguiente."],
+};
+
+const DIM_INFO = [
+ {k:"EI",a:"Extrovertido",b:"Introvertido",da:"te recarga la convivencia",db:"te recargan tus momentos a solas"},
+ {k:"NS",a:"Imaginativo",b:"Práctico",da:"te mueven las ideas y posibilidades",db:"te mueve lo concreto y comprobado"},
+ {k:"TF",a:"Analítico",b:"Empático",da:"decides con la cabeza",db:"decides con el corazón"},
+ {k:"JP",a:"Planificador",b:"Flexible",da:"te gusta el orden y los planes",db:"te gusta fluir y adaptarte"},
+ {k:"AX",a:"Sereno",b:"Perfeccionista",da:"manejas la presión con calma",db:"eres muy exigente contigo, en el buen sentido"},
+];
+
+/* ---------- estado ---------- */
+let idx = 0;
+let respuestas = Array(PREGUNTAS.length).fill(null);
+let nombre = "", correo = "";
+let resultado = null;
+let picotazos = 0;
+let enviado = false;
+
+/* ---------- utilidades ---------- */
+const $ = (id) => document.getElementById(id);
+function ir(id){
+  ["inicio","datos","quiz","nivelUp","mensajes","nido","resultado"].forEach(s => $(s).classList.add("oculto"));
+  $(id).classList.remove("oculto");
+  window.scrollTo({top:0, behavior:"instant"});
+}
+
+function empezarJuego(){
+  nombre = $("inNombre").value.trim();
+  correo = $("inCorreo").value.trim();
+  const err = $("errDatos");
+  if(!nombre){ err.textContent = "Ponnos tu nombre, porfa 🙏"; err.classList.remove("oculto"); return; }
+  if(correo && !/^\S+@\S+\.\S+$/.test(correo)){ err.textContent = "Ese correo se ve raro, ¿lo revisas? 👀"; err.classList.remove("oculto"); return; }
+  err.classList.add("oculto");
+  ir("quiz"); pintarPregunta();
+}
+
+/* ---------- quiz ---------- */
+function nivelDe(i){ return Math.min(3, Math.floor(i/10)); }
+
+function pintarPregunta(){
+  const slide = $("slide");
+  slide.classList.remove("qSlide"); void slide.offsetWidth; slide.classList.add("qSlide");
+  $("txtQ").textContent = PREGUNTAS[idx].t;
+  $("hudNivel").textContent = NIVELES[nivelDe(idx)].nombre;
+  const esc = $("escala"); esc.innerHTML = "";
+  OPCIONES.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "opcion " + o.c + (respuestas[idx] === o.v ? " activa" : "");
+    b.innerHTML = '<span class="punto"></span>' + o.txt;
+    b.onclick = (ev) => responder(o.v, ev);
+    esc.appendChild(b);
+  });
+  const contestadas = respuestas.filter(r => r !== null).length;
+  const pct = Math.round(contestadas / PREGUNTAS.length * 100);
+  $("barra").style.width = pct + "%";
+  $("gallina").style.left = Math.max(3, Math.min(97, pct)) + "%";
+  $("txtPregunta").textContent = "Pregunta " + (idx+1) + " de " + PREGUNTAS.length;
+  $("txtPct").textContent = pct + "%";
+  $("hudHuevos").textContent = contestadas;
+  $("btnAtras").classList.toggle("oculto", idx === 0);
+}
+
+function responder(v, ev){
+  respuestas[idx] = v;
+  // +1 huevo flotante donde tocó
+  const f = document.createElement("div");
+  f.className = "masHuevo"; f.textContent = "+1 🥚";
+  f.style.left = (ev.clientX - 20) + "px"; f.style.top = (ev.clientY - 30) + "px";
+  document.body.appendChild(f); setTimeout(() => f.remove(), 800);
+
+  setTimeout(() => {
+    if(idx === PREGUNTAS.length - 1){ ir("mensajes"); return; }
+    if((idx + 1) % 10 === 0){ mostrarNivel(); return; }
+    idx++; pintarPregunta();
+  }, 220);
+}
+
+function atras(){ if(idx > 0){ idx--; pintarPregunta(); } }
+
+function mostrarNivel(){
+  const n = NIVELES[nivelDe(idx)];
+  $("nivelEmoji").textContent = n.emoji;
+  $("nivelTitulo").textContent = "¡" + n.nombre.split("·")[0].trim() + " superado!";
+  $("nivelSub").textContent = n.frase;
+  $("nivelHuevos").innerHTML = "🥚".repeat(10).split("").join("");
+  const sig = NIVELES[nivelDe(idx)+1];
+  $("btnSigNivel").textContent = sig ? (sig.nombre.replace("·","—") + " →") : "Continuar →";
+  ir("nivelUp");
+  lanzarConfeti(10);
+}
+function siguienteNivel(){ idx++; ir("quiz"); pintarPregunta(); }
+
+/* ---------- cálculo ---------- */
+function calcular(){
+  const dims = {EI:[],NS:[],TF:[],JP:[],AX:[]};
+  PREGUNTAS.forEach((p,i) => {
+    const r = respuestas[i]; if(r == null) return;
+    const haciaPrimero = (p.dim[0] === p.pole) || (p.dim === "AX" && p.pole === "A");
+    dims[p.dim].push(haciaPrimero ? r : 6 - r);
+  });
+  const pct = {};
+  for(const d in dims){
+    const s = dims[d].reduce((a,b)=>a+b,0), n = dims[d].length;
+    pct[d] = Math.round(((s - n) / (n*5 - n)) * 100);
+  }
+  const letras = (pct.EI>=50?"E":"I") + (pct.NS>=50?"N":"S") + (pct.TF>=50?"T":"F") + (pct.JP>=50?"J":"P");
+  const identidad = pct.AX>=50 ? "Sereno" : "Perfeccionista";
+  return {pct, letras, identidad};
+}
+
+/* ---------- nido / eclosión ---------- */
+function irNido(){
+  resultado = calcular();
+  enviarBackend(); // fire-and-forget
+  picotazos = 0;
+  document.querySelectorAll(".grieta").forEach(g => g.classList.remove("ver"));
+  ir("nido");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  $("huevote").addEventListener("click", () => {
+    if(picotazos >= 3) return;
+    picotazos++;
+    const h = $("huevote");
+    h.classList.remove("temblor"); void h.offsetWidth; h.classList.add("temblor");
+    const grietas = document.querySelectorAll(".grieta");
+    if(grietas[picotazos-1]) grietas[picotazos-1].classList.add("ver");
+    $("nidoHint").textContent = picotazos === 1 ? "¡Se movió! Otra vez 👆" : picotazos === 2 ? "¡Ya casi! Una más 👆" : "…";
+    if(picotazos === 3) setTimeout(eclosionar, 420);
+  });
+});
+
+function eclosionar(){
+  lanzarConfeti(16);
+  const a = ARQUETIPOS[resultado.letras] || {n:resultado.letras, e:"🐣", d:"", f:[], b:""};
+  $("resEmoji").textContent = a.e;
+  $("resIntro").textContent = (nombre ? nombre + ", " : "") + "de este huevo salió…";
+  $("resNombre").textContent = a.n;
+  $("resChip").textContent = resultado.letras + " · " + resultado.identidad;
+  $("resDesc").textContent = a.d;
+  $("resFortalezas").innerHTML = a.f.map(f => '<div class="fortaleza"><span>✅</span><span>' + f + '</span></div>').join("");
+  $("resBrilla").textContent = a.b;
+  const tipsEquipo = TIPS_EQUIPO[resultado.letras] || [];
+  $("resTips").innerHTML = tipsEquipo.map(t => '<div class="fortaleza"><span>💡</span><span>' + t + '</span></div>').join("");
+  const tips = TIPS[resultado.letras] || [];
+  $("resTips2").innerHTML = tips.map(t => '<div class="fortaleza" style="background:#FFF3D9;"><span>🤝</span><span>' + t + '</span></div>').join("");
+  $("resDims").innerHTML = DIM_INFO.map(d => {
+    const p = resultado.pct[d.k], gana = p >= 50;
+    const linea = gana ? (p + "% " + d.a + " — " + d.da) : ((100-p) + "% " + d.b + " — " + d.db);
+    return '<div class="dimBar"><div class="lados"><span>'+d.a+'</span><span>'+d.b+'</span></div>' +
+      '<div class="pista"><div class="lleno" style="width:'+p+'%"></div></div>' +
+      '<div class="pct">'+linea+'</div></div>';
+  }).join("");
+  $("resPie").textContent = enviado && correo
+    ? "Tu resultado quedó registrado y en un ratito te llega también a " + correo + ". ¡Gracias por participar! Tómale captura si quieres compartirlo. 📸"
+    : "¡Gracias por participar! Tómale captura a tu resultado para compartirlo. 📸";
+  ir("resultado");
+}
+
+/* ---------- confeti ---------- */
+function lanzarConfeti(n){
+  const cont = $("confeti");
+  const piezas = ["🥚","🐣","🎉","✨","🐤"];
+  for(let i=0;i<n;i++){
+    const s = document.createElement("span");
+    s.textContent = piezas[i % piezas.length];
+    s.style.setProperty("--dx", (Math.random()*320-160) + "px");
+    s.style.setProperty("--dy", (Math.random()*-260-60) + "px");
+    s.style.setProperty("--rot", (Math.random()*540-270) + "deg");
+    cont.appendChild(s); setTimeout(() => s.remove(), 1100);
+  }
+}
+
+/* ---------- envío al backend ---------- */
+function enviarBackend(){
+  if(!URL_BACKEND || URL_BACKEND.indexOf("http") !== 0){ enviado = false; return; }
+  const a = ARQUETIPOS[resultado.letras] || {n:resultado.letras, d:"", f:[], b:"", e:"🐣"};
+  const payload = {
+    nombre, correo,
+    fecha: new Date().toLocaleString("es-MX"),
+    letras: resultado.letras,
+    arquetipo: a.n, emoji: a.e,
+    identidad: resultado.identidad,
+    descripcion: a.d, fortalezas: a.f, brilla: a.b,
+    tipsEquipo: TIPS_EQUIPO[resultado.letras] || [],
+    tips: TIPS[resultado.letras] || [],
+    pct: resultado.pct,
+    msgChepo: $("txtChepo").value.trim(),
+    msgJoseManuel: $("txtJM").value.trim(),
+    respuestas
+  };
+  try{
+    fetch(URL_BACKEND, {
+      method: "POST", mode: "no-cors",
+      headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify(payload)
+    });
+    enviado = true;
+  }catch(e){ enviado = false; }
+}
+</script>
+</body>
+</html>
